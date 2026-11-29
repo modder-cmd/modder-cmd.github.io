@@ -4,34 +4,122 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>WebGames — Universal Game to HTML5 Converter</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <style>
-    :root { --bg: #0d1117; --card: #161b22; --border: #30363d; --accent: #58a6ff; --green: #238636; --green-hover: #2ea043; --purple: #8957e5; --text: #e6edf3; --muted: #8b949e; }
+    :root {
+      --bg: #0d1117;
+      --card: #161b22;
+      --border: #30363d;
+      --accent: #58a6ff;
+      --green: #238636;
+      --green-hover: #2ea043;
+      --purple: #8957e5;
+      --text: #e6edf3;
+      --muted: #8b949e;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
-    header { background: var(--card); border-bottom: 1px solid var(--border); padding: 18px 32px; display: flex; align-items: center; justify-content: space-between; }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
     .logo { font-size: 1.6rem; font-weight: 800; color: var(--text); text-decoration: none; }
     .logo span { color: var(--accent); }
     .back-link { color: var(--accent); text-decoration: none; font-weight: 600; font-size: 0.95rem; }
     .container { max-width: 720px; width: 100%; margin: 40px auto; padding: 0 20px; flex: 1; }
-    .box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 32px; text-align: center; }
+    .box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 32px;
+      text-align: center;
+    }
     h1 { font-size: 1.85rem; margin-bottom: 10px; }
     p.sub { color: var(--muted); font-size: 0.95rem; line-height: 1.5; margin-bottom: 24px; }
     .btn-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 20px; }
-    .pick-btn { background: #21262d; color: var(--text); border: 1px solid var(--border); padding: 12px 20px; border-radius: 8px; font-weight: 600; font-size: 0.95rem; cursor: pointer; display: inline-block; }
+    .pick-btn {
+      background: #21262d;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: 0.15s ease;
+      display: inline-block;
+    }
     .pick-btn:hover { border-color: var(--accent); background: #292f37; }
     input[type="file"] { display: none; }
-    .drop-zone { border: 2px dashed var(--border); border-radius: 12px; padding: 34px 20px; margin-bottom: 20px; background: rgba(255,255,255,0.02); }
-    .drop-zone.dragover { border-color: var(--accent); background: rgba(88,166,255,0.08); }
+    .drop-zone {
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 34px 20px;
+      margin-bottom: 20px;
+      background: rgba(255, 255, 255, 0.02);
+      transition: 0.15s ease;
+    }
+    .drop-zone.dragover { border-color: var(--accent); background: rgba(88, 166, 255, 0.08); }
     .file-info { color: var(--muted); font-size: 0.92rem; margin-top: 8px; }
-    .convert-btn { width: 100%; padding: 14px; border-radius: 8px; border: none; background: var(--green); color: #fff; font-size: 1rem; font-weight: 700; cursor: pointer; }
+    .convert-btn {
+      width: 100%;
+      padding: 14px;
+      border-radius: 8px;
+      border: none;
+      background: var(--green);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
     .convert-btn:hover:not(:disabled) { background: var(--green-hover); }
     .convert-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .log-box { margin-top: 20px; background: #0d1117; border: 1px solid var(--border); border-radius: 8px; padding: 14px; text-align: left; font-family: monospace; font-size: 0.84rem; color: #79c0ff; max-height: 170px; overflow-y: auto; display: none; line-height: 1.5; }
-    .result-actions { display: none; gap: 12px; margin-top: 18px; flex-wrap: wrap; }
-    .action-btn { flex: 1; min-width: 200px; padding: 12px 16px; border-radius: 8px; border: none; font-weight: 700; font-size: 0.95rem; cursor: pointer; color: #fff; }
+    .log-box {
+      margin-top: 20px;
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      text-align: left;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.84rem;
+      color: #79c0ff;
+      max-height: 170px;
+      overflow-y: auto;
+      display: none;
+      line-height: 1.5;
+    }
+    .result-actions {
+      display: none;
+      gap: 12px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+    .action-btn {
+      flex: 1;
+      min-width: 200px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      color: #fff;
+    }
     .dl-btn { background: var(--accent); color: #0d1117; }
     .copy-btn { background: var(--purple); }
-    .size-badge { display: inline-block; margin-top: 12px; font-size: 0.85rem; color: #3fb950; font-weight: 600; }
+    .size-badge {
+      display: inline-block;
+      margin-top: 12px;
+      font-size: 0.85rem;
+      color: #3fb950;
+      font-weight: 600;
+    }
   </style>
 </head>
 <body>
@@ -39,28 +127,34 @@
     <a href="index.html" class="logo">Web<span>Games</span></a>
     <a href="index.html" class="back-link">&larr; Back to Portal</a>
   </header>
+
   <div class="container">
     <div class="box">
       <h1>Game to HTML5 Converter</h1>
-      <p class="sub">Drop a game file (<strong>.nes</strong>, <strong>.gba</strong>, <strong>.snes</strong>, <strong>.n64</strong>, <strong>.swf</strong>) or pick an unzipped web game folder to pack it into a single standalone <strong>.html</strong> file.</p>
+      <p class="sub">Drop a game file (<strong>.nes</strong>, <strong>.gba</strong>, <strong>.snes</strong>, <strong>.n64</strong>, <strong>.swf</strong>, <strong>.zip</strong>) or pick an unzipped web game folder to pack it into a single standalone <strong>.html</strong> file.</p>
+
       <div class="drop-zone" id="dropZone">
         <div class="btn-row">
-          <label class="pick-btn" for="singleFileInput">📄 Select Game File (.nes / .gba / .swf / etc.)</label>
+          <label class="pick-btn" for="singleFileInput">📄 Select Game File (.nes / .gba / .zip / .swf)</label>
           <label class="pick-btn" for="folderInput">📁 Select Game Folder</label>
         </div>
         <div class="file-info" id="fileInfo">Or drag and drop your game file right here</div>
         <input type="file" id="singleFileInput" />
         <input type="file" id="folderInput" webkitdirectory directory multiple />
       </div>
+
       <button id="convertBtn" class="convert-btn" disabled>Convert to Single HTML5 File</button>
+
       <div class="log-box" id="logBox"></div>
       <div id="sizeBadge" class="size-badge"></div>
+
       <div class="result-actions" id="resultActions">
         <button class="action-btn dl-btn" id="downloadBtn">⬇ Download .HTML File</button>
         <button class="action-btn copy-btn" id="copyBtn">📋 Copy Code for Google Sites</button>
       </div>
     </div>
   </div>
+
   <script>
     const singleFileInput = document.getElementById('singleFileInput');
     const folderInput = document.getElementById('folderInput');
@@ -73,44 +167,61 @@
     const copyBtn = document.getElementById('copyBtn');
     const sizeBadge = document.getElementById('sizeBadge');
 
-    let mode = null, singleFile = null, folderFiles = [], generatedHTML = '', outputFilename = 'converted_game.html';
+    let mode = null;
+    let singleFile = null;
+    let folderFiles = [];
+    let generatedHTML = '';
+    let outputFilename = 'converted_game.html';
 
     function log(msg) {
       logBox.style.display = 'block';
-      const line = document.createElement('div');
-      line.textContent = '> ' + msg;
-      logBox.appendChild(line);
+      logBox.innerHTML += `<div>&gt; ${msg}</div>`;
       logBox.scrollTop = logBox.scrollHeight;
     }
 
     function resetUI() {
-      logBox.innerHTML = ''; logBox.style.display = 'none';
-      resultActions.style.display = 'none'; sizeBadge.textContent = ''; generatedHTML = '';
+      logBox.innerHTML = '';
+      logBox.style.display = 'none';
+      resultActions.style.display = 'none';
+      sizeBadge.textContent = '';
+      generatedHTML = '';
     }
 
     singleFileInput.addEventListener('change', (e) => {
       if (!e.target.files || !e.target.files.length) return;
-      resetUI(); mode = 'single'; singleFile = e.target.files[0];
-      fileInfo.textContent = 'Selected file: ' + singleFile.name + ' (' + (singleFile.size / 1024).toFixed(1) + ' KB)';
+      resetUI();
+      mode = 'single';
+      singleFile = e.target.files[0];
+      fileInfo.textContent = `Selected file: ${singleFile.name} (${(singleFile.size / 1024).toFixed(1)} KB)`;
       convertBtn.disabled = false;
     });
 
     folderInput.addEventListener('change', (e) => {
       if (!e.target.files || !e.target.files.length) return;
-      resetUI(); mode = 'folder'; folderFiles = Array.from(e.target.files);
+      resetUI();
+      mode = 'folder';
+      folderFiles = Array.from(e.target.files);
       const firstPath = folderFiles[0].webkitRelativePath || '';
       const rootName = firstPath.includes('/') ? firstPath.split('/')[0] : 'GameFolder';
-      fileInfo.textContent = 'Selected folder: ' + rootName + ' (' + folderFiles.length + ' files)';
+      fileInfo.textContent = `Selected folder: ${rootName} (${folderFiles.length} files)`;
       convertBtn.disabled = false;
     });
 
-    dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('dragover');
+    });
+
     dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+
     dropZone.addEventListener('drop', (e) => {
-      e.preventDefault(); dropZone.classList.remove('dragover');
+      e.preventDefault();
+      dropZone.classList.remove('dragover');
       if (e.dataTransfer.files && e.dataTransfer.files.length) {
-        resetUI(); mode = 'single'; singleFile = e.dataTransfer.files[0];
-        fileInfo.textContent = 'Dropped file: ' + singleFile.name + ' (' + (singleFile.size / 1024).toFixed(1) + ' KB)';
+        resetUI();
+        mode = 'single';
+        singleFile = e.dataTransfer.files[0];
+        fileInfo.textContent = `Dropped file: ${singleFile.name} (${(singleFile.size / 1024).toFixed(1)} KB)`;
         convertBtn.disabled = false;
       }
     });
@@ -118,79 +229,136 @@
     function arrayBufferToBase64(buffer) {
       let binary = '';
       const bytes = new Uint8Array(buffer);
-      for (let i = 0; i < bytes.length; i += 0x8000) {
-        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
       }
       return btoa(binary);
     }
 
     function getMimeType(name) {
       const ext = name.split('.').pop().toLowerCase();
-      const map = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', svg: 'image/svg+xml', mp3: 'audio/mpeg', wav: 'audio/wav', ogg: 'audio/ogg', json: 'application/json', wasm: 'application/wasm' };
+      const map = {
+        png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif',
+        webp: 'image/webp', svg: 'image/svg+xml', mp3: 'audio/mpeg', wav: 'audio/wav',
+        ogg: 'audio/ogg', json: 'application/json', wasm: 'application/wasm'
+      };
       return map[ext] || 'application/octet-stream';
     }
 
     async function bundleVirtualFiles(fileEntries, baseName) {
-      log('Scanning ' + fileEntries.size + ' files for index.html...');
+      log(`Scanning ${fileEntries.size} files for index.html...`);
       let indexEntry = null;
       for (const [path, data] of fileEntries.entries()) {
         if (path.toLowerCase() === 'index.html' || path.toLowerCase().endsWith('/index.html')) {
-          indexEntry = { path, data }; break;
+          indexEntry = { path, data };
+          break;
         }
       }
-      if (!indexEntry) throw new Error("No 'index.html' found inside this folder.");
+      if (!indexEntry) throw new Error("No 'index.html' found inside this archive/folder.");
 
       const baseDir = indexEntry.path.includes('/') ? indexEntry.path.slice(0, indexEntry.path.lastIndexOf('/') + 1) : '';
       let html = new TextDecoder().decode(indexEntry.data);
 
-      for (const m of [...html.matchAll(new RegExp('<link[^>]+rel=["']stylesheet["'][^>]+href=["']([^"']+)["'][^>]*>', 'gi'))]) {
-        const target = baseDir + m[1].replace(/^\.?\//, '');
+      const cssMatches = [...html.matchAll(/<link[^>]+rel=["']stylesheet["'][^>]+href=["']([^"']+)["'][^>]*>/gi)];
+      for (const m of cssMatches) {
+        const href = m[1].split('?')[0].split('#')[0];
+        const target = baseDir + href.replace(/^\.?\//, '');
         if (fileEntries.has(target)) {
-          html = html.replace(m[0], '<style>\n' + new TextDecoder().decode(fileEntries.get(target)) + '\n</style>');
-          log('Inlined stylesheet: ' + m[1]);
+          const cssText = new TextDecoder().decode(fileEntries.get(target));
+          html = html.replace(m[0], `<style>
+${cssText}
+</style>`);
+          log(`Inlined stylesheet: ${href}`);
         }
       }
 
-      for (const m of [...html.matchAll(new RegExp('<script[^>]+src=["']([^"']+)["'][^>]*>\s*<\/script>', 'gi'))]) {
-        const target = baseDir + m[1].replace(/^\.?\//, '');
+      const jsMatches = [...html.matchAll(/<script[^>]+src=["']([^"']+)["'][^>]*>\s*<\/script>/gi)];
+      for (const m of jsMatches) {
+        const src = m[1].split('?')[0].split('#')[0];
+        const target = baseDir + src.replace(/^\.?\//, '');
         if (fileEntries.has(target)) {
-          html = html.replace(m[0], '<script>\n' + new TextDecoder().decode(fileEntries.get(target)) + '\n<\/script>');
-          log('Inlined script: ' + m[1]);
+          const jsText = new TextDecoder().decode(fileEntries.get(target));
+          html = html.replace(m[0], `<script>
+${jsText}
+<\/script>`);
+          log(`Inlined script: ${src}`);
         }
       }
 
-      for (const m of [...html.matchAll(new RegExp('(src|href)=(["'])([^"']+\.(?:png|jpg|jpeg|gif|webp|svg|mp3|wav|ogg))\2', 'gi'))]) {
-        if (m[3].startsWith('http') || m[3].startsWith('data:')) continue;
-        const target = baseDir + m[3].replace(/^\.?\//, '');
+      const assetMatches = [...html.matchAll(/(src|href)=(["'])([^"']+\.(?:png|jpg|jpeg|gif|webp|svg|mp3|wav|ogg))/gi)];
+      for (const m of assetMatches) {
+        const attr = m[1];
+        const quote = m[2];
+        const raw = m[3];
+        if (raw.startsWith('http') || raw.startsWith('data:')) continue;
+        const cleanRaw = raw.split('?')[0].split('#')[0];
+        const target = baseDir + cleanRaw.replace(/^\.?\//, '');
         if (fileEntries.has(target)) {
-          html = html.replace(m[0], m[1] + '=' + m[2] + 'data:' + getMimeType(target) + ';base64,' + arrayBufferToBase64(fileEntries.get(target)) + m[2]);
+          const b64 = arrayBufferToBase64(fileEntries.get(target));
+          const mime = getMimeType(target);
+          html = html.replace(m[0], `${attr}=${quote}data:${mime};base64,${b64}${quote}`);
         }
       }
 
-      outputFilename = baseName.replace(/\.[^/.]+$/, '') + '_html5.html';
+      outputFilename = `${baseName.replace(/\.[^/.]+$/, '')}_html5.html`;
       return html;
     }
 
     function buildEmulatorHTML(romBase64, ext, gameTitle) {
-      const openS = '<scr' + 'ipt>', closeS = '</scr' + 'ipt>';
       if (ext === 'swf') {
-        return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + gameTitle + '</title><style>html,body{margin:0;padding:0;width:100%;height:100%;background:#000;overflow:hidden}#player{width:100%;height:100%}</style><scr' + 'ipt src="https://unpkg.com/@ruffle-rs/ruffle">' + closeS + '</head><body><div id="player"></div>' + openS + 'window.RufflePlayer=window.RufflePlayer||{};window.addEventListener("load",()=>{const r=window.RufflePlayer.newest();const p=r.createPlayer();document.getElementById("player").appendChild(p);const bin=Uint8Array.from(atob("' + romBase64 + '"),c=>c.charCodeAt(0));p.load({data:bin});});' + closeS + '</body></html>';
+        return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${gameTitle}</title>
+<style>html,body{margin:0;padding:0;width:100%;height:100%;background:#000;overflow:hidden}#player{width:100%;height:100%}</style>
+<script src="https://unpkg.com/@ruffle-rs/ruffle"><\/script></head><body><div id="player"></div>
+<script>window.RufflePlayer=window.RufflePlayer||{};window.addEventListener("load",()=>{const r=window.RufflePlayer.newest();const p=r.createPlayer();document.getElementById("player").appendChild(p);const bin=Uint8Array.from(atob("${romBase64}"),c=>c.charCodeAt(0));p.load({data:bin});});<\/script></body></html>`;
       }
       const coreMap = { nes: 'nes', sfc: 'snes', smc: 'snes', snes: 'snes', gba: 'gba', gb: 'gb', gbc: 'gb', n64: 'n64', z64: 'n64', nds: 'nds' };
       const core = coreMap[ext] || 'nes';
-      return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + gameTitle + '</title><style>html,body{margin:0;padding:0;width:100%;height:100%;background:#000;overflow:hidden}#game{width:100%;height:100%}</style></head><body><div id="game"></div>' + openS + 'const bin=Uint8Array.from(atob("' + romBase64 + '"),c=>c.charCodeAt(0));const blob=new Blob([bin]);window.EJS_player="#game";window.EJS_core="' + core + '";window.EJS_gameUrl=URL.createObjectURL(blob);window.EJS_pathtodata="https://cdn.emulatorjs.org/stable/data/";' + closeS + '<scr' + 'ipt src="https://cdn.emulatorjs.org/stable/data/loader.js">' + closeS + '</body></html>';
+      return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${gameTitle}</title>
+<style>html,body{margin:0;padding:0;width:100%;height:100%;background:#000;overflow:hidden}#game{width:100%;height:100%}</style></head>
+<body><div id="game"></div><script>
+const bin=Uint8Array.from(atob("${romBase64}"),c=>c.charCodeAt(0));
+const blob=new Blob([bin]);
+window.EJS_player="#game";window.EJS_core="${core}";window.EJS_gameUrl=URL.createObjectURL(blob);window.EJS_pathtodata="https://cdn.emulatorjs.org/stable/data/";
+<\/script><script src="https://cdn.emulatorjs.org/stable/data/loader.js"><\/script></body></html>`;
     }
 
     function buildBinaryInspectorHTML(fileName, sizeBytes, headerHex, extractedHtmlSnippet) {
-      if (extractedHtmlSnippet) { log('Embedded HTML payload found inside binary!'); return extractedHtmlSnippet; }
-      return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8" /><title>' + fileName + ' — Wrapped Package</title><style>body{margin:0;background:#0d1117;color:#e6edf3;font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:24px}.card{max-width:560px;background:#161b22;border:1px solid #30363d;border-radius:14px;padding:32px}h2{color:#58a6ff;margin-bottom:12px}p{color:#8b949e;line-height:1.55;margin-bottom:16px;font-size:.95rem}code{background:#0d1117;padding:4px 8px;border-radius:6px;color:#79c0ff;font-size:.85rem;display:inline-block;margin-bottom:16px}</style></head><body><div class="card"><h2>' + fileName + '</h2><code>Binary Size: ' + (sizeBytes / 1024 / 1024).toFixed(2) + ' MB | Signature: ' + headerHex + '</code><p>This desktop binary (<strong>.exe / .dmg</strong>) contains compiled native CPU machine code rather than web assets, so browsers cannot execute its native instructions directly.</p><p>To run this game in HTML5, export a <strong>Web / HTML5 build</strong> from the original game engine project or drop a <strong>web game folder / ROM</strong> into the WebGames Converter.</p></div></body></html>';
+      if (extractedHtmlSnippet) {
+        log('Embedded HTML payload found inside binary! Extracting playable HTML...');
+        return extractedHtmlSnippet;
+      }
+      return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>${fileName} — Wrapped Package</title>
+<style>
+  body { margin: 0; background: #0d1117; color: #e6edf3; font-family: system-ui, sans-serif; display: flex; align-items: center; justify-content: center; min-height: 100vh; text-align: center; padding: 24px; }
+  .card { max-width: 560px; background: #161b22; border: 1px solid #30363d; border-radius: 14px; padding: 32px; }
+  h2 { color: #58a6ff; margin-bottom: 12px; }
+  p { color: #8b949e; line-height: 1.55; margin-bottom: 16px; font-size: 0.95rem; }
+  code { background: #0d1117; padding: 4px 8px; border-radius: 6px; color: #79c0ff; font-size: 0.85rem; display: inline-block; margin-bottom: 16px; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h2>${fileName}</h2>
+    <code>Binary Size: ${(sizeBytes / 1024 / 1024).toFixed(2)} MB | Signature: ${headerHex}</code>
+    <p>This desktop binary (<strong>.exe / .dmg</strong>) contains compiled native CPU machine code rather than web assets, so browsers cannot execute its native instructions directly.</p>
+    <p>To run this game in HTML5, export a <strong>Web / HTML5 build</strong> from the original game engine project or drop a <strong>.zip / web game folder / ROM</strong> into the WebGames Converter.</p>
+  </div>
+</body>
+</html>`;
     }
 
     convertBtn.addEventListener('click', async () => {
-      resetUI(); convertBtn.disabled = true;
+      resetUI();
+      convertBtn.disabled = true;
+
       try {
         if (mode === 'folder') {
-          log('Reading ' + folderFiles.length + ' files from folder...');
+          log(`Reading ${folderFiles.length} files from folder...`);
           const map = new Map();
           const firstPath = folderFiles[0].webkitRelativePath || '';
           const rootPrefix = firstPath.includes('/') ? firstPath.split('/')[0] + '/' : '';
@@ -198,44 +366,71 @@
             const rel = (rootPrefix && f.webkitRelativePath.startsWith(rootPrefix)) ? f.webkitRelativePath.slice(rootPrefix.length) : f.name;
             map.set(rel, await f.arrayBuffer());
           }
-          generatedHTML = await bundleVirtualFiles(map, rootPrefix ? rootPrefix.replace('/', '') : 'webgame');
+          generatedHTML = await bundleVirtualFiles(map, rootPrefix.replace('/', '') || 'webgame');
         } else if (mode === 'single') {
           const ext = singleFile.name.split('.').pop().toLowerCase();
-          log('Analyzing ' + singleFile.name + ' (.' + ext + ')...');
+          log(`Analyzing ${singleFile.name} (.${ext})...`);
           const buffer = await singleFile.arrayBuffer();
-          if (['swf', 'nes', 'snes', 'sfc', 'smc', 'gba', 'gb', 'gbc', 'n64', 'z64', 'nds'].includes(ext)) {
-            log('Encoding ' + ext.toUpperCase() + ' game into browser emulator wrapper...');
-            generatedHTML = buildEmulatorHTML(arrayBufferToBase64(buffer), ext, singleFile.name);
-            outputFilename = singleFile.name.replace(/\.[^/.]+$/, '') + '_web.html';
+
+          if (ext === 'zip') {
+            if (typeof JSZip === 'undefined') throw new Error('JSZip library failed to load.');
+            log('Unzipping archive in memory...');
+            const zip = await JSZip.loadAsync(buffer);
+            const map = new Map();
+            for (const [path, entry] of Object.entries(zip.files)) {
+              if (!entry.dir) map.set(path, await entry.async('arraybuffer'));
+            }
+            generatedHTML = await bundleVirtualFiles(map, singleFile.name);
+          } else if (['swf', 'nes', 'snes', 'sfc', 'smc', 'gba', 'gb', 'gbc', 'n64', 'z64', 'nds'].includes(ext)) {
+            log(`Encoding ${ext.toUpperCase()} game into browser emulator wrapper...`);
+            const b64 = arrayBufferToBase64(buffer);
+            generatedHTML = buildEmulatorHTML(b64, ext, singleFile.name);
+            outputFilename = `${singleFile.name.replace(/\.[^/.]+$/, '')}_web.html`;
           } else {
-            log('Scanning desktop binary for embedded HTML5 web resources...');
+            log('Scanning desktop binary for embedded HTML5/Electron web resources...');
             const bytes = new Uint8Array(buffer);
             const headerHex = Array.from(bytes.slice(0, 8)).map(b => b.toString(16).padStart(2, '0')).join(' ').toUpperCase();
             const sampleText = new TextDecoder('utf-8', { fatal: false }).decode(bytes.slice(0, Math.min(bytes.length, 8 * 1024 * 1024)));
             const startIdx = sampleText.indexOf('<!DOCTYPE html>');
             const endIdx = sampleText.lastIndexOf('</html>');
-            const extracted = (startIdx !== -1 && endIdx > startIdx) ? sampleText.slice(startIdx, endIdx + 7) : null;
+            let extracted = null;
+            if (startIdx !== -1 && endIdx > startIdx) {
+              extracted = sampleText.slice(startIdx, endIdx + 7);
+            }
             generatedHTML = buildBinaryInspectorHTML(singleFile.name, singleFile.size, headerHex, extracted);
-            outputFilename = singleFile.name.replace(/\.[^/.]+$/, '') + '_wrapped.html';
+            outputFilename = `${singleFile.name.replace(/\.[^/.]+$/, '')}_wrapped.html`;
           }
         }
+
         const kb = (new Blob([generatedHTML]).size / 1024).toFixed(1);
-        log('Conversion complete! Output size: ' + kb + ' KB');
-        sizeBadge.textContent = kb < 1800 ? '✅ Output Size: ' + kb + ' KB (Ready for Google Sites Embed!)' : '⚠️ Output Size: ' + kb + ' KB (Large file — best hosted on GitHub Pages)';
+        log(`Conversion complete! Output size: ${kb} KB`);
+        sizeBadge.textContent = kb < 1800
+          ? `✅ Output Size: ${kb} KB (Ready for Google Sites Embed!)`
+          : `⚠️ Output Size: ${kb} KB (Large file — best hosted on GitHub Pages)`;
         resultActions.style.display = 'flex';
-      } catch (err) { log('ERROR: ' + err.message); } finally { convertBtn.disabled = false; }
+      } catch (err) {
+        log(`ERROR: ${err.message}`);
+      } finally {
+        convertBtn.disabled = false;
+      }
     });
 
     downloadBtn.addEventListener('click', () => {
       const blob = new Blob([generatedHTML], { type: 'text/html;charset=utf-8' });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = outputFilename;
-      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = outputFilename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
     });
 
     copyBtn.addEventListener('click', async () => {
       await navigator.clipboard.writeText(generatedHTML);
-      const orig = copyBtn.textContent; copyBtn.textContent = '✅ Copied! Paste into Google Sites';
+      const orig = copyBtn.textContent;
+      copyBtn.textContent = '✅ Copied! Paste into Google Sites';
       setTimeout(() => copyBtn.textContent = orig, 2500);
     });
   </script>
