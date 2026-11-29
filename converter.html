@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WebGames — Universal Game to HTML5 Converter</title>
+  <script src="https://cloudflare.com"></script>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card: #161b22;
+      --border: #30363d;
+      --accent: #58a6ff;
+      --green: #238636;
+      --green-hover: #2ea043;
+      --purple: #8957e5;
+      --text: #e6edf3;
+      --muted: #8b949e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .logo { font-size: 1.6rem; font-weight: 800; color: var(--text); text-decoration: none; }
+    .logo span { color: var(--accent); }
+    .back-link { color: var(--accent); text-decoration: none; font-weight: 600; font-size: 0.95rem; }
+    .container { max-width: 720px; width: 100%; margin: 40px auto; padding: 0 20px; flex: 1; }
+    .box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 32px;
+      text-align: center;
+    }
+    h1 { font-size: 1.85rem; margin-bottom: 10px; }
+    p.sub { color: var(--muted); font-size: 0.95rem; line-height: 1.5; margin-bottom: 24px; }
+    .btn-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 20px; }
+    .pick-btn {
+      background: #21262d;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .pick-btn:hover { border-color: var(--accent); background: #292f37; }
+    input[type="file"] { display: none; }
+    .drop-zone {
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 34px 20px;
+      margin-bottom: 20px;
+      background: rgba(255, 255, 255, 0.02);
+      transition: 0.15s ease;
+    }
+    .drop-zone.dragover { border-color: var(--accent); background: rgba(88, 166, 255, 0.08); }
+    .file-info { color: var(--muted); font-size: 0.92rem; margin-top: 8px; }
+    .convert-btn {
+      width: 100%;
+      padding: 14px;
+      border-radius: 8px;
+      border: none;
+      background: var(--green);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .convert-btn:hover:not(:disabled) { background: var(--green-hover); }
+    .convert-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .log-box {
+      margin-top: 20px;
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      text-align: left;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.84rem;
+      color: #79c0ff;
+      max-height: 170px;
+      overflow-y: auto;
+      display: none;
+      line-height: 1.5;
+    }
+    .result-actions {
+      display: none;
+      gap: 12px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+    .action-btn {
+      flex: 1;
+      min-width: 200px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      color: #fff;
+    }
+    .dl-btn { background: var(--accent); color: #0d1117; }
+    .copy-btn { background: var(--purple); }
+    .size-badge {
+      display: inline-block;
+      margin-top: 12px;
+      font-size: 0.85rem;
+      color: #3fb950;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="index.html" class="logo">Web<span>Games</span></a>
+    <a href="index.html" class="back-link">&larr; Back to Portal</a>
+  </header>
+
+  <div class="container">
+    <div class="box">
+      <h1>Game to HTML5 Converter</h1>
+      <p class="sub">Drop a game file (<strong>.zip</strong>, <strong>.exe</strong>, <strong>.dmg</strong>, <strong>.swf</strong>, <strong>.gba</strong>, <strong>.nes</strong>, <strong>.n64</strong>) or pick an unzipped web game folder to pack it into a single standalone <strong>.html</strong> file.</p>
+
+      <div class="drop-zone" id="dropZone">
+        <div class="btn-row">
+          <label class="pick-btn" for="singleFileInput">📄 Select Game File (.exe / .dmg / .zip / ROM)</label>
+          <label class="pick-btn" for="folderInput">📁 Select Game Folder</label>
+        </div>
+        <div class="file-info" id="fileInfo">Or drag and drop your game file right here</div>
+        <input type="file" id="singleFileInput" />
+        <input type="file" id="folderInput" webkitdirectory directory multiple />
+      </div>
+
+      <button id="convertBtn" class="convert-btn" disabled>Convert to Single HTML5 File</button>
+
+      <div class="log-box" id="logBox"></div>
+
+      <div id="sizeBadge" class="size-badge"></div>
+
+      <div class="result-actions" id="resultActions">
+        <button class="action-btn dl-btn" id="downloadBtn">⬇ Download .HTML File</button>
+        <button class="action-btn copy-btn" id="copyBtn">📋 Copy Code for Google Sites</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const singleFileInput = document.getElementById('singleFileInput');
+    const folderInput = document.getElementById('folderInput');
+    const dropZone = document.getElementById('dropZone');
+    const fileInfo = document.getElementById('fileInfo');
+    const convertBtn = document.getElementById('convertBtn');
+    const logBox = document.getElementById('logBox');
+    const resultActions = document.getElementById('resultActions');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const sizeBadge = document.getElementById('sizeBadge');
+
+    let mode = null; // 'single' | 'folder'
+    let singleFile = null;
+    let folderFiles = [];
+    let generatedHTML = '';
+    let outputFilename = 'converted_game.html';
+
+    function log(msg) {
+      logBox.style.display = 'block';
+      logBox.innerHTML += `<div>&gt; ${msg}</div>`;
+      logBox.scrollTop = logBox.scrollHeight;
+    }
+
+    function resetUI() {
+      logBox.innerHTML = '';
+      logBox.style.display = 'none';
+      resultActions.style.display = 'none';
+      sizeBadge.textContent = '';
+      generatedHTML = '';
+    }
+
+    singleFileInput.addEventListener('change', (e) => {
+      if (!e.target.files.length) return;
+      resetUI();
+      mode = 'single';
+      singleFile = e.target.files;
+      fileInfo.textContent = `Selected file: ${singleFile.name} (${(singleFile.size / 1024 / 1024).toFixed(2)} MB)`;
+      convertBtn.disabled = false;
+    });
+
+    folderInput.addEventListener('change', (e) => {
+      if (!e.target.files.length) return;
+      resetUI();
+      mode = 'folder';
+      folderFiles = Array.from(e.target.files);
+      const rootName = folderFiles.webkitRelativePath.split('/') || 'GameFolder';
+      fileInfo.textContent = `Selected folder: ${rootName} (${folderFiles.length} files)`;
+      convertBtn.disabled = false;
+    });
+
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('dragover');
+    });
+
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('dragover');
+      if (e.dataTransfer.files.length) {
+        resetUI();
+        mode = 'single';
+        singleFile = e.dataTransfer.files;
+        fileInfo.textContent = `Dropped file: ${singleFile.name} (${(singleFile.size / 1024 / 1024).toFixed(2)} MB)`;
+        convertBtn.disabled = false;
+      }
+    });
+
+    function arrayBufferToBase64(buffer) {
+      let binary = '';
+      const bytes = new Uint8Array(buffer);
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+      }
+      return btoa(binary);
+    }
+
+    function getMimeType(name) {
+      const ext = name.split('.').pop().toLowerCase();
+      const map = {
+        png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif',
+        webp: 'image/webp', svg: 'image/svg+xml', mp3: 'audio/mpeg', wav: 'audio/wav',
+        ogg: 'audio/ogg', json: 'application/json', wasm: 'application/wasm'
+      };
+      return map[ext] || 'application/octet-stream';
+    }
+
+    async function bundleVirtualFiles(fileEntries, baseName) {
+      log(`Scanning ${fileEntries.size} files for index.html...`);
+      let indexEntry = null;
+      for (const [path, data] of fileEntries.entries()) {
+        if (path.toLowerCase() === 'index.html' || path.toLowerCase().endsWith('/index.html')) {
+          indexEntry = { path, data };
+          break;
+        }
+      }
+      if (!indexEntry) throw new Error("No 'index.html' found inside this archive/folder.");
+
+      const baseDir = indexEntry.path.includes('/') ? indexEntry.path.slice(0, indexEntry.path.lastIndexOf('/') + 1) : '';
+      let html = new TextDecoder().decode(indexEntry.data);
+
+      // Inline CSS
+      const cssMatches = [...html.matchAll(/<link[^>]+rel=["']stylesheet["'][^>]+href=["']([^"']+)["'][^>]*>/gi)];
+      for (const m of cssMatches) {
+        const target = baseDir + m.replace(/^\.?\//, '');
+        if (fileEntries.has(target)) {
+          const cssText = new TextDecoder().decode(fileEntries.get(target));
+          html = html.replace(m, `<style>\n${cssText}\n</style>`);
+          log(`Inlined stylesheet: ${m}`);
+        }
+      }
+
+      // Inline JS
